@@ -84,7 +84,7 @@ export function InstallAppModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
+      className="fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-label={c.title}
@@ -92,9 +92,8 @@ export function InstallAppModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-md bg-[#FAF9F6] rounded-3xl border border-stone-200 shadow-2xl overflow-hidden animate-fade-up">
-        {/* Header */}
-        <div className="px-5 py-4 bg-white border-b border-stone-200 flex items-center justify-between gap-3">
+      <div className="w-full max-w-md bg-[#FAF9F6] dark:bg-[#1E1D1B] rounded-3xl border border-stone-200 dark:border-stone-700 shadow-2xl overflow-hidden animate-fade-up">
+        <div className="px-5 py-4 bg-white dark:bg-[#252422] border-b border-stone-200 dark:border-stone-700 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <img
               src="./icon-192.png"
@@ -102,10 +101,10 @@ export function InstallAppModal({
               className="w-12 h-12 rounded-2xl shadow-sm border border-amber-500/20 shrink-0"
             />
             <div className="min-w-0">
-              <h2 className="text-lg font-bold text-stone-900 text-devanagari leading-tight">
+              <h2 className="text-lg font-bold text-stone-900 dark:text-stone-50 text-devanagari leading-tight">
                 {c.title}
               </h2>
-              <p className="text-xs sm:text-sm text-stone-500 mt-0.5 leading-snug">
+              <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-0.5 leading-snug">
                 {c.subtitle}
               </p>
             </div>
@@ -114,13 +113,12 @@ export function InstallAppModal({
             type="button"
             onClick={onClose}
             aria-label={c.close}
-            className="w-9 h-9 rounded-xl flex items-center justify-center text-stone-500 hover:bg-stone-100 cursor-pointer shrink-0"
+            className="w-9 h-9 rounded-xl flex items-center justify-center text-stone-500 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700 cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Actions */}
         <div className="p-5 space-y-3.5">
           {canPrompt && (
             <button
@@ -134,8 +132,7 @@ export function InstallAppModal({
             </button>
           )}
 
-          {/* Direct Android APK Download */}
-          <div className="bg-white rounded-2xl border border-emerald-200 p-3.5 space-y-2">
+          <div className="bg-white dark:bg-[#252422] rounded-2xl border border-emerald-200 dark:border-emerald-700/50 p-3.5 space-y-2">
             <a
               id="download-apk-link"
               href={APK_DOWNLOAD_URL}
@@ -146,22 +143,21 @@ export function InstallAppModal({
               <Download className="w-5 h-5 shrink-0" />
               <span className="text-devanagari">{c.downloadApk}</span>
             </a>
-            <p className="text-xs text-stone-500 text-center">{c.apkHint}</p>
+            <p className="text-xs text-stone-500 dark:text-stone-400 text-center">{c.apkHint}</p>
           </div>
 
-          {/* Manual Browser Steps */}
-          <div className="bg-white rounded-2xl border border-stone-200 p-4 space-y-2">
-            <div className="flex items-center gap-2 text-sm font-bold text-stone-800">
+          <div className="bg-white dark:bg-[#252422] rounded-2xl border border-stone-200 dark:border-stone-700 p-4 space-y-2">
+            <div className="flex items-center gap-2 text-sm font-bold text-stone-800 dark:text-stone-100">
               {isIos ? (
-                <Share className="w-4 h-4 text-blue-600 shrink-0" />
+                <Share className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
               ) : (
-                <MoreVertical className="w-4 h-4 text-stone-600 shrink-0" />
+                <MoreVertical className="w-4 h-4 text-stone-600 dark:text-stone-300 shrink-0" />
               )}
               <span className="text-devanagari">
                 {isIos ? c.iosStepsTitle : c.androidStepsTitle}
               </span>
             </div>
-            <ol className="text-sm text-stone-600 space-y-1 list-decimal list-inside pl-1 text-devanagari">
+            <ol className="text-sm text-stone-600 dark:text-stone-300 space-y-1 list-decimal list-inside pl-1 text-devanagari">
               <li>{isIos ? c.iosStep1 : c.androidStep1}</li>
               <li>{isIos ? c.iosStep2 : c.androidStep2}</li>
             </ol>

@@ -1,8 +1,10 @@
 export type Language = 'mr' | 'hi' | 'en';
 
+export type ThemeMode = 'light' | 'dark' | 'system';
+
 export type CardColor = 'white' | 'yellow' | 'green' | 'blue' | 'pink' | 'orange';
 
-export type ListType = 'checklist' | 'bullet';
+export type ListType = 'checklist' | 'bullet' | 'text';
 
 export type NoteCategory = 'home' | 'market' | 'work' | 'health' | 'bills' | 'other';
 
@@ -19,14 +21,23 @@ export interface NoteItem {
   amount?: string;
 }
 
+export interface NoteImage {
+  id: string;
+  dataUrl: string; // compressed image or drawing PNG data URL
+  kind: 'photo' | 'drawing';
+  createdAt: string;
+}
+
 export interface NoteCard {
   id: string;
   title: string;
+  bodyText?: string; // freeform text note content
   date: string; // YYYY-MM-DD
   category: NoteCategory;
   color: CardColor;
   listType: ListType;
   items: NoteItem[];
+  images?: NoteImage[];
   pinned: boolean;
   archived: boolean;
   createdAt: string; // ISO timestamp

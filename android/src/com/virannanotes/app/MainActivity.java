@@ -132,16 +132,26 @@ public class MainActivity extends Activity {
 
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("*/*");
-                String[] mimeTypes = new String[]{
-                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                        "application/vnd.ms-excel",
-                        "text/csv",
-                        "text/comma-separated-values",
-                        "application/json",
-                        "text/plain"
-                };
-                intent.putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes);
+                String[] acceptTypes = fileChooserParams != null ? fileChooserParams.getAcceptTypes() : null;
+                boolean imageOnly = acceptTypes != null && acceptTypes.length > 0 && acceptTypes[0] != null && acceptTypes[0].startsWith("image/");
+                if (imageOnly) {
+                    intent.setType("image/*");
+                } else {
+                    intent.setType("*/*");
+                    String[] mimeTypes = new String[]{
+                            "image/*",
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                            "application/vnd.ms-excel",
+                            "text/csv",
+                            "text/comma-separated-values",
+                            "application/json",
+                            "text/plain"
+                    };
+                    intent.putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes);
+                }
+                if (fileChooserParams != null && fileChooserParams.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
+                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                }
 
                 try {
                     startActivityForResult(Intent.createChooser(intent, "फाइल निवडा"), FILE_CHOOSER_CODE);
@@ -181,8 +191,16 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == FILE_CHOOSER_CODE && filePathCallback != null) {
             Uri[] results = null;
-            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
-                results = new Uri[]{data.getData()};
+            if (resultCode == RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                    int count = data.getClipData().getItemCount();
+                    results = new Uri[count];
+                    for (int i = 0; i < count; i++) {
+                        results[i] = data.getClipData().getItemAt(i).getUri();
+                    }
+                } else if (data.getData() != null) {
+                    results = new Uri[]{data.getData()};
+                }
             }
             filePathCallback.onReceiveValue(results);
             filePathCallback = null;

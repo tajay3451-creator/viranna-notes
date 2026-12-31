@@ -63,15 +63,16 @@ jobs:
           name: viranna-notes-apk
           path: viranna-notes.apk
 
-      - name: Publish GitHub Release v1.0.0
+      - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v1.0.0"
+          VER="$(node -p "require('./package.json').version")"
+          TAG="v${VER}"
           if gh release view "${TAG}" >/dev/null 2>&1; then
             gh release upload "${TAG}" viranna-notes.apk --clobber
           else
             gh release create "${TAG}" viranna-notes.apk \
-              --title "विरण्णा नोट्स v1.0.0 (Viranna Notes Android APK)" \
-              --notes $'### डाउनलोड करा (Download)\n\n- **Android APK (`viranna-notes.apk`)**: खालील **Assets** मधून डाउनलोड करून Android फोनवर **Install** करा (Android 7.0+).\n- **लाईव्ह वेब ॲप**: https://tajay3451-creator.github.io/viranna-notes/\n\n### वैशिष्ट्ये\n- मराठी, हिन्दी आणि English भाषा + आवाज टायपिंग\n- Google Keep सारखी रंगीत कार्ड्स, पिन, आर्काइव्ह, डिलीट\n- एक्सेल तक्ता आणि UTF-8 `.xlsx` / `.csv` / `.json` एक्सपोर्ट थेट `Downloads/` मध्ये\n- पूर्णपणे ऑफलाइन चालणारे ॲप'
+              --title "विरण्णा नोट्स ${TAG} (Viranna Notes Android APK)" \
+              --notes $'### नवीन वैशिष्ट्ये (v1.1.0)\n- **इमेज / फोटो नोट्स**: गॅलरीतून फोटो जोडा व पूर्ण आकारात पहा\n- **फ्री-टेक्स्ट नोट + ऑटो-सेव्ह**: हवा तो टेक्स्ट लिहा, आपोआप जतन होतो\n- **ड्रॉइंग नोट्स**: रंगीत पेन, इरेझर आणि Undo सह बोटाने चित्र काढा\n- **लाईट / डार्क / सिस्टीम मोड** + उत्तम **Plus Jakarta Sans + Noto Sans Devanagari** फॉन्ट्स\n- **नवीन आकर्षक ॲप आयकॉन**\n\n### डाउनलोड करा\n- **Android APK (`viranna-notes.apk`)**: खालील **Assets** मधून डाउनलोड करून Install करा.\n- **लाईव्ह वेब ॲप**: https://tajay3451-creator.github.io/viranna-notes/'
           fi

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Lightbulb, Pin, ShieldCheck, X } from 'lucide-react';
-import type { CardColor, FilterMode, NoteCard, NoteCategory, ViewMode } from './types';
+import type { CardColor, FilterMode, NoteCard, NoteCategory, NoteImage, ViewMode } from './types';
 import { TRANSLATIONS } from './i18n/translations';
 import {
   useLanguageStorage,
@@ -9,6 +9,7 @@ import {
 } from './hooks/useLocalStorage';
 import { useSpeechToText } from './hooks/useSpeechToText';
 import { useInstallPrompt } from './hooks/useInstallPrompt';
+import { useTheme } from './hooks/useTheme';
 import { createId, getTodayISO } from './utils/dateUtils';
 import {
   exportBackupJson,
@@ -25,6 +26,8 @@ import { NoteModal } from './components/NoteModal';
 import { ExcelTableView } from './components/ExcelTableView';
 import { ImportExportModal } from './components/ImportExportModal';
 import { InstallAppModal } from './components/InstallAppModal';
+import { DrawingPadModal } from './components/DrawingPadModal';
+import { ImageViewerModal } from './components/ImageViewerModal';
 import { EmptyState } from './components/EmptyState';
 import { Toast, type ToastData } from './components/Toast';
 
@@ -33,6 +36,7 @@ export function App() {
   const [notes, setNotes] = useNotesStorage();
   const [tipDismissed, dismissTip] = useTipDismissed();
   const install = useInstallPrompt();
+  const { themeMode, setThemeMode } = useTheme();
 
   const [viewMode, setViewMode] = useState<ViewMode>('cards');
   const [filter, setFilter] = useState<FilterMode>('all');
@@ -40,8 +44,11 @@ export function App() {
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [showDataModal, setShowDataModal] = useState(false);
   const [showInstallModal, setShowInstallModal] = useState(false);
+  const [showDrawingPad, setShowDrawingPad] = useState(false);
+  const [previewImage, setPreviewImage] = useState<NoteImage | null>(null);
   const [toast, setToast] = useState<ToastData | null>(null);
 
+  const drawingCallbackRef = useRef<((img: NoteImage) => void) | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const t = TRANSLATIONS[language];
 
@@ -84,7 +91,6 @@ export function App() {
 
   const speech = useSpeechToText(t.speechLang, handleSpeechError);
 
-  // Update document title when language changes
   useEffect(() => {
     document.title = `${t.appName} • ${t.appSubtitle}`;
   }, [t.appName, t.appSubtitle]);
@@ -121,13 +127,14 @@ export function App() {
 
       if (!q) return true;
       const inTitle = note.title.toLowerCase().includes(q);
+      const inBody = Boolean(note.bodyText && note.bodyText.toLowerCase().includes(q));
       const inCategory = t.categories[note.category].toLowerCase().includes(q);
       const inDate = note.date.toLowerCase().includes(q);
       const inItems = note.items.some(
         (i) =>
           i.text.toLowerCase().includes(q) || (i.amount && i.amount.toLowerCase().includes(q))
       );
-      return inTitle || inCategory || inDate || inItems;
+      return inTitle || inBody || inCategory || inDate || inItems;
     });
   }, [notes, filter, searchQuery, todayISO, t.categories]);
 
@@ -145,6 +152,11 @@ export function App() {
     [editingNoteId, notes]
   );
 
+  const handleOpenDrawing = useCallback((onSave: (img: NoteImage) => void) => {
+    drawingCallbackRef.current = onSave;
+    setShowDrawingPad(true);
+  }, []);
+
   // Handlers
   const handleAddNote = (newNote: NoteCard) => {
     setNotes((prev) => [newNote, ...prev]);
@@ -152,10 +164,10 @@ export function App() {
     showToast(t.toastSaved, { tone: 'success' });
   };
 
-  const handleSaveEditedNote = (updated: NoteCard) => {
+  // Silent debounced auto-save for NoteModal
+  const handleAutoSaveNote = useCallback((updated: NoteCard) => {
     setNotes((prev) => prev.map((n) => (n.id === updated.id ? updated : n)));
-    showToast(t.toastSaved, { tone: 'success' });
-  };
+  }, [setNotes]);
 
   const handleToggleItem = (noteId: string, itemId: string) => {
     setNotes((prev) =>
@@ -243,7 +255,6 @@ export function App() {
     });
   };
 
-  // Excel Table handlers
   const handleUpdateExcelRow = (
     cardId: string,
     itemId: string,
@@ -259,6 +270,16 @@ export function App() {
     setNotes((prev) =>
       prev.map((card) => {
         if (card.id !== cardId) return card;
+        if (!itemId || itemId === '__body__') {
+          return {
+            ...card,
+            date: updates.date ?? card.date,
+            category: updates.category ?? card.category,
+            title: updates.cardTitle ?? card.title,
+            bodyText: updates.text !== undefined ? updates.text : card.bodyText,
+            updatedAt: new Date().toISOString(),
+          };
+        }
         return {
           ...card,
           date: updates.date ?? card.date,
@@ -329,12 +350,15 @@ export function App() {
       prev
         .map((card) => {
           if (card.id !== cardId) return card;
+          if (!itemId || itemId === '__body__') {
+            return { ...card, bodyText: undefined };
+          }
           return {
             ...card,
             items: card.items.filter((i) => i.id !== itemId),
           };
         })
-        .filter((card) => card.items.length > 0)
+        .filter((card) => card.items.length > 0 || Boolean(card.bodyText?.trim()) || (card.images && card.images.length > 0))
     );
     showToast(t.toastDeleted, {
       undoLabel: t.toastUndo,
@@ -342,7 +366,6 @@ export function App() {
     });
   };
 
-  // Export & Import handlers
   const handleExportXlsx = () => {
     exportNotesToXlsx(notes, language);
     showToast(t.toastExportedExcel, { tone: 'success' });
@@ -406,23 +429,24 @@ export function App() {
         onLanguageChange={setLanguage}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
+        themeMode={themeMode}
+        onThemeModeChange={setThemeMode}
         onOpenDataModal={() => setShowDataModal(true)}
         showInstallButton={!install.isInstalled}
         onOpenInstall={() => setShowInstallModal(true)}
       />
 
       <main className="flex-1 px-4 sm:px-6 pt-5 pb-20 space-y-5">
-        {/* Friendly dismissible tip for first-time users */}
         {!tipDismissed && (
-          <div className="max-w-2xl mx-auto bg-amber-100/80 border border-amber-200 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 text-sm text-amber-950">
-              <Lightbulb className="w-5 h-5 text-amber-600 shrink-0" />
+          <div className="max-w-2xl mx-auto bg-amber-100/80 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-sm text-amber-950 dark:text-amber-100">
+              <Lightbulb className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
               <span className="text-devanagari">{t.tipText}</span>
             </div>
             <button
               type="button"
               onClick={dismissTip}
-              className="px-3 min-h-[34px] rounded-xl bg-white/80 hover:bg-white text-xs font-bold text-amber-900 cursor-pointer shrink-0 flex items-center gap-1"
+              className="px-3 min-h-[34px] rounded-xl bg-white/80 dark:bg-stone-800 hover:bg-white dark:hover:bg-stone-700 text-xs font-bold text-amber-900 dark:text-amber-200 cursor-pointer shrink-0 flex items-center gap-1"
             >
               <span>{t.gotIt}</span>
               <X className="w-3.5 h-3.5" />
@@ -430,17 +454,18 @@ export function App() {
           </div>
         )}
 
-        {/* Quick-Add Bar */}
         <QuickAddBar
           language={language}
           onAddNote={handleAddNote}
+          onOpenDrawing={handleOpenDrawing}
+          onPreviewImage={setPreviewImage}
+          onNotifyError={(msg) => showToast(msg, { tone: 'error' })}
           isListening={speech.isListening}
           activeVoiceKey={speech.activeKey}
           onStartVoice={speech.start}
           onStopVoice={speech.stop}
         />
 
-        {/* Quick Filters & Search */}
         <FilterBar
           language={language}
           filter={filter}
@@ -453,7 +478,6 @@ export function App() {
           onStartVoice={speech.start}
         />
 
-        {/* Main Content: Cards Grid vs Excel Table */}
         {viewMode === 'excel' ? (
           <ExcelTableView
             notes={filteredNotes}
@@ -482,7 +506,7 @@ export function App() {
           <div className="max-w-6xl mx-auto w-full space-y-6">
             {pinnedCards.length > 0 && (
               <section className="space-y-3" aria-label={t.pinnedSection}>
-                <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-stone-500 flex items-center gap-1.5 px-1">
+                <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 flex items-center gap-1.5 px-1">
                   <Pin className="w-3.5 h-3.5 fill-current" />
                   <span>{t.pinnedSection}</span>
                 </h2>
@@ -499,6 +523,7 @@ export function App() {
                       onChangeColor={handleChangeColor}
                       onDelete={handleDeleteNote}
                       onEdit={(n) => setEditingNoteId(n.id)}
+                      onPreviewImage={setPreviewImage}
                     />
                   ))}
                 </div>
@@ -511,7 +536,7 @@ export function App() {
                 aria-label={filter === 'archived' ? t.archivedSection : t.otherSection}
               >
                 {(pinnedCards.length > 0 || filter === 'archived') && (
-                  <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-stone-500 px-1">
+                  <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 px-1">
                     {filter === 'archived' ? t.archivedSection : t.otherSection}
                   </h2>
                 )}
@@ -528,6 +553,7 @@ export function App() {
                       onChangeColor={handleChangeColor}
                       onDelete={handleDeleteNote}
                       onEdit={(n) => setEditingNoteId(n.id)}
+                      onPreviewImage={setPreviewImage}
                     />
                   ))}
                 </div>
@@ -537,29 +563,47 @@ export function App() {
         )}
       </main>
 
-      {/* Subtle Offline Footer */}
-      <footer className="py-4 px-4 text-center text-xs text-stone-500 flex items-center justify-center gap-1.5 border-t border-stone-200/60 bg-white/40">
-        <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+      <footer className="py-4 px-4 text-center text-xs text-stone-500 dark:text-stone-400 flex items-center justify-center gap-1.5 border-t border-stone-200/60 dark:border-stone-800 bg-white/40 dark:bg-stone-900/40">
+        <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
         <span>
           {t.savedOffline} • {t.utf8Note}
         </span>
       </footer>
 
-      {/* Editor Modal */}
       {editingNote && (
         <NoteModal
           note={editingNote}
           language={language}
-          onSave={handleSaveEditedNote}
+          onAutoSave={handleAutoSaveNote}
           onDelete={handleDeleteNote}
           onClose={() => setEditingNoteId(null)}
+          onOpenDrawing={handleOpenDrawing}
+          onPreviewImage={setPreviewImage}
+          onNotifyError={(msg) => showToast(msg, { tone: 'error' })}
           isListening={speech.isListening}
           activeVoiceKey={speech.activeKey}
           onStartVoice={speech.start}
         />
       )}
 
-      {/* Excel / JSON Backup Modal */}
+      {showDrawingPad && (
+        <DrawingPadModal
+          language={language}
+          onSave={(img) => drawingCallbackRef.current?.(img)}
+          onClose={() => {
+            setShowDrawingPad(false);
+            drawingCallbackRef.current = null;
+          }}
+        />
+      )}
+
+      {previewImage && (
+        <ImageViewerModal
+          image={previewImage}
+          onClose={() => setPreviewImage(null)}
+        />
+      )}
+
       {showDataModal && (
         <ImportExportModal
           language={language}
@@ -574,7 +618,6 @@ export function App() {
         />
       )}
 
-      {/* Install / Download App Modal */}
       {showInstallModal && (
         <InstallAppModal
           language={language}
@@ -588,7 +631,6 @@ export function App() {
         />
       )}
 
-      {/* Toast Notification with Undo */}
       <Toast toast={toast} onDismiss={() => setToast(null)} />
     </div>
   );

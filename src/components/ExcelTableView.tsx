@@ -66,7 +66,6 @@ export function ExcelTableView({
   const [sortBy, setSortBy] = useState<'date' | 'status'>('date');
   const [sortAsc, setSortAsc] = useState(false);
 
-  // Quick Add Row state
   const [newDate, setNewDate] = useState(getTodayISO());
   const [newCategory, setNewCategory] = useState<NoteCategory>('market');
   const [newTitle, setNewTitle] = useState('');
@@ -110,17 +109,16 @@ export function ExcelTableView({
 
   return (
     <section className="max-w-6xl mx-auto w-full space-y-4">
-      {/* Toolbar */}
-      <div className="bg-white rounded-3xl border border-stone-200/90 shadow-xs p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="bg-white dark:bg-[#232220] rounded-3xl border border-stone-200/90 dark:border-stone-700 shadow-xs p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
             <FileSpreadsheet className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-base sm:text-lg font-bold text-stone-900 text-devanagari">
+            <h2 className="text-base sm:text-lg font-bold text-stone-900 dark:text-stone-100 text-devanagari">
               {t.excelView} ({rows.length})
             </h2>
-            <p className="text-xs sm:text-sm text-stone-500">{t.excelHint}</p>
+            <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400">{t.excelHint}</p>
           </div>
         </div>
 
@@ -139,7 +137,7 @@ export function ExcelTableView({
             id="excel-export-csv-btn"
             type="button"
             onClick={onExportCsv}
-            className="flex items-center gap-2 px-4 min-h-[44px] rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-sm font-semibold cursor-pointer transition-colors"
+            className="flex items-center gap-2 px-4 min-h-[44px] rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-700/60 text-sm font-semibold cursor-pointer transition-colors"
           >
             <Download className="w-4 h-4 shrink-0" />
             <span>{t.exportCsv}</span>
@@ -149,7 +147,7 @@ export function ExcelTableView({
             id="excel-import-btn"
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-2 px-4 min-h-[44px] rounded-2xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold cursor-pointer transition-colors"
+            className="flex items-center gap-2 px-4 min-h-[44px] rounded-2xl bg-stone-900 dark:bg-stone-100 hover:bg-stone-800 dark:hover:bg-white text-white dark:text-stone-900 text-sm font-semibold cursor-pointer transition-colors"
           >
             <Upload className="w-4 h-4 shrink-0" />
             <span>{t.importFile}</span>
@@ -170,55 +168,53 @@ export function ExcelTableView({
         </div>
       </div>
 
-      {/* Spreadsheet Table Container */}
-      <div className="bg-white rounded-3xl border border-stone-200/90 shadow-xs overflow-hidden">
+      <div className="bg-white dark:bg-[#232220] rounded-3xl border border-stone-200/90 dark:border-stone-700 shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[780px] border-collapse text-left">
             <thead>
-              <tr className="bg-stone-100/90 border-b border-stone-200 text-xs sm:text-sm font-bold text-stone-700">
-                <th className="py-3 px-3 w-36 border-r border-stone-200/70">
+              <tr className="bg-stone-100/90 dark:bg-[#2C2B28] border-b border-stone-200 dark:border-stone-700 text-xs sm:text-sm font-bold text-stone-700 dark:text-stone-200">
+                <th className="py-3 px-3 w-36 border-r border-stone-200/70 dark:border-stone-700">
                   <button
                     type="button"
                     onClick={() => handleSort('date')}
-                    className="flex items-center gap-1.5 hover:text-stone-900 cursor-pointer"
+                    className="flex items-center gap-1.5 hover:text-stone-900 dark:hover:text-white cursor-pointer"
                   >
                     <span>{t.colDate}</span>
                     <ArrowUpDown className="w-3.5 h-3.5 text-stone-400" />
                   </button>
                 </th>
-                <th className="py-3 px-3 w-36 border-r border-stone-200/70">{t.colCategory}</th>
-                <th className="py-3 px-3 w-44 border-r border-stone-200/70">{t.colCard}</th>
-                <th className="py-3 px-3 border-r border-stone-200/70">{t.colNote}</th>
-                <th className="py-3 px-3 w-32 border-r border-stone-200/70">
+                <th className="py-3 px-3 w-36 border-r border-stone-200/70 dark:border-stone-700">{t.colCategory}</th>
+                <th className="py-3 px-3 w-44 border-r border-stone-200/70 dark:border-stone-700">{t.colCard}</th>
+                <th className="py-3 px-3 border-r border-stone-200/70 dark:border-stone-700">{t.colNote}</th>
+                <th className="py-3 px-3 w-32 border-r border-stone-200/70 dark:border-stone-700">
                   <button
                     type="button"
                     onClick={() => handleSort('status')}
-                    className="flex items-center gap-1.5 hover:text-stone-900 cursor-pointer"
+                    className="flex items-center gap-1.5 hover:text-stone-900 dark:hover:text-white cursor-pointer"
                   >
                     <span>{t.colStatus}</span>
                     <ArrowUpDown className="w-3.5 h-3.5 text-stone-400" />
                   </button>
                 </th>
-                <th className="py-3 px-3 w-36 border-r border-stone-200/70">{t.colAmount}</th>
+                <th className="py-3 px-3 w-36 border-r border-stone-200/70 dark:border-stone-700">{t.colAmount}</th>
                 <th className="py-3 px-3 w-16 text-center">{t.colActions}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-200/80 text-sm sm:text-[15px]">
-              {/* Inline Quick Add Row */}
-              <tr className="bg-amber-50/60">
-                <td className="p-2 border-r border-stone-200/70">
+            <tbody className="divide-y divide-stone-200/80 dark:divide-stone-700/80 text-sm sm:text-[15px]">
+              <tr className="bg-amber-50/60 dark:bg-amber-500/10">
+                <td className="p-2 border-r border-stone-200/70 dark:border-stone-700">
                   <input
                     type="date"
                     value={newDate}
                     onChange={(e) => setNewDate(e.target.value)}
-                    className="w-full bg-white border border-amber-200 rounded-xl px-2 py-2 text-xs sm:text-sm focus:outline-none focus:border-amber-400"
+                    className="w-full bg-white dark:bg-stone-800 border border-amber-200 dark:border-amber-700/60 rounded-xl px-2 py-2 text-xs sm:text-sm text-stone-800 dark:text-stone-100 focus:outline-none focus:border-amber-400"
                   />
                 </td>
-                <td className="p-2 border-r border-stone-200/70">
+                <td className="p-2 border-r border-stone-200/70 dark:border-stone-700">
                   <select
                     value={newCategory}
                     onChange={(e) => setNewCategory(e.target.value as NoteCategory)}
-                    className="w-full bg-white border border-amber-200 rounded-xl px-2 py-2 text-xs sm:text-sm focus:outline-none focus:border-amber-400"
+                    className="w-full bg-white dark:bg-stone-800 border border-amber-200 dark:border-amber-700/60 rounded-xl px-2 py-2 text-xs sm:text-sm text-stone-800 dark:text-stone-100 focus:outline-none focus:border-amber-400"
                   >
                     {CATEGORY_LIST.map((cat) => (
                       <option key={cat} value={cat}>
@@ -227,16 +223,16 @@ export function ExcelTableView({
                     ))}
                   </select>
                 </td>
-                <td className="p-2 border-r border-stone-200/70">
+                <td className="p-2 border-r border-stone-200/70 dark:border-stone-700">
                   <input
                     type="text"
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
                     placeholder={t.categories[newCategory]}
-                    className="w-full bg-white border border-amber-200 rounded-xl px-2.5 py-2 text-sm placeholder:text-stone-400 focus:outline-none focus:border-amber-400 text-devanagari"
+                    className="w-full bg-white dark:bg-stone-800 border border-amber-200 dark:border-amber-700/60 rounded-xl px-2.5 py-2 text-sm text-stone-800 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:border-amber-400 text-devanagari"
                   />
                 </td>
-                <td className="p-2 border-r border-stone-200/70">
+                <td className="p-2 border-r border-stone-200/70 dark:border-stone-700">
                   <div className="flex items-center gap-1.5">
                     <input
                       id="excel-new-note-input"
@@ -250,7 +246,7 @@ export function ExcelTableView({
                         }
                       }}
                       placeholder={t.pointPlaceholder}
-                      className="flex-1 min-w-0 bg-white border border-amber-200 rounded-xl px-2.5 py-2 text-sm placeholder:text-stone-400 focus:outline-none focus:border-amber-400 text-devanagari"
+                      className="flex-1 min-w-0 bg-white dark:bg-stone-800 border border-amber-200 dark:border-amber-700/60 rounded-xl px-2.5 py-2 text-sm text-stone-800 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:border-amber-400 text-devanagari"
                     />
                     <button
                       type="button"
@@ -263,20 +259,20 @@ export function ExcelTableView({
                       className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 cursor-pointer ${
                         isRowVoice
                           ? 'bg-red-600 text-white animate-mic-ring'
-                          : 'bg-stone-900 text-white hover:bg-stone-700'
+                          : 'bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-900'
                       }`}
                     >
                       {isRowVoice ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
                     </button>
                   </div>
                 </td>
-                <td className="p-2 border-r border-stone-200/70 text-center">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+                <td className="p-2 border-r border-stone-200/70 dark:border-stone-700 text-center">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-200">
                     <CircleDashed className="w-3.5 h-3.5" />
                     {t.pending}
                   </span>
                 </td>
-                <td className="p-2 border-r border-stone-200/70">
+                <td className="p-2 border-r border-stone-200/70 dark:border-stone-700">
                   <input
                     type="text"
                     value={newAmount}
@@ -288,7 +284,7 @@ export function ExcelTableView({
                       }
                     }}
                     placeholder={t.amountPlaceholder}
-                    className="w-full bg-white border border-amber-200 rounded-xl px-2.5 py-2 text-sm placeholder:text-stone-400 focus:outline-none focus:border-amber-400"
+                    className="w-full bg-white dark:bg-stone-800 border border-amber-200 dark:border-amber-700/60 rounded-xl px-2.5 py-2 text-sm text-stone-800 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:border-amber-400"
                   />
                 </td>
                 <td className="p-2 text-center">
@@ -305,27 +301,28 @@ export function ExcelTableView({
                 </td>
               </tr>
 
-              {/* Data Rows */}
               {rows.map((row) => (
                 <tr
-                  key={`${row.cardId}-${row.itemId}`}
+                  key={`${row.cardId}-${row.itemId || 'empty'}`}
                   className={`transition-colors ${
-                    row.done ? 'bg-stone-50/70' : 'hover:bg-amber-50/30'
+                    row.done
+                      ? 'bg-stone-50/70 dark:bg-stone-900/40'
+                      : 'hover:bg-amber-50/30 dark:hover:bg-stone-800/50'
                   }`}
                 >
-                  <td className="p-1.5 border-r border-stone-200/60">
+                  <td className="p-1.5 border-r border-stone-200/60 dark:border-stone-700/70">
                     <input
                       type="date"
                       value={row.date}
                       onChange={(e) =>
                         onUpdateRow(row.cardId, row.itemId, { date: e.target.value })
                       }
-                      className="w-full bg-transparent hover:bg-stone-100 focus:bg-white rounded-lg px-2 py-2 text-xs sm:text-sm text-stone-700 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                      className="w-full bg-transparent hover:bg-stone-100 dark:hover:bg-stone-800 focus:bg-white dark:focus:bg-stone-900 rounded-lg px-2 py-2 text-xs sm:text-sm text-stone-700 dark:text-stone-200 focus:outline-none focus:ring-1 focus:ring-emerald-500"
                     />
                   </td>
-                  <td className="p-1.5 border-r border-stone-200/60">
+                  <td className="p-1.5 border-r border-stone-200/60 dark:border-stone-700/70">
                     <div className="flex items-center gap-1.5 px-1.5">
-                      <CategoryIcon category={row.category} className="w-3.5 h-3.5 text-stone-500 shrink-0" />
+                      <CategoryIcon category={row.category} className="w-3.5 h-3.5 text-stone-500 dark:text-stone-400 shrink-0" />
                       <select
                         value={row.category}
                         onChange={(e) =>
@@ -333,48 +330,51 @@ export function ExcelTableView({
                             category: e.target.value as NoteCategory,
                           })
                         }
-                        className="w-full bg-transparent py-2 text-xs sm:text-sm font-medium text-stone-700 focus:outline-none cursor-pointer"
+                        className="w-full bg-transparent py-2 text-xs sm:text-sm font-medium text-stone-700 dark:text-stone-200 focus:outline-none cursor-pointer"
                       >
                         {CATEGORY_LIST.map((cat) => (
-                          <option key={cat} value={cat}>
+                          <option key={cat} value={cat} className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100">
                             {t.categories[cat]}
                           </option>
                         ))}
                       </select>
                     </div>
                   </td>
-                  <td className="p-1.5 border-r border-stone-200/60">
+                  <td className="p-1.5 border-r border-stone-200/60 dark:border-stone-700/70">
                     <input
                       type="text"
                       value={row.cardTitle}
                       onChange={(e) =>
                         onUpdateRow(row.cardId, row.itemId, { cardTitle: e.target.value })
                       }
-                      className="w-full bg-transparent hover:bg-stone-100 focus:bg-white rounded-lg px-2 py-2 text-sm font-semibold text-stone-800 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-devanagari"
+                      className="w-full bg-transparent hover:bg-stone-100 dark:hover:bg-stone-800 focus:bg-white dark:focus:bg-stone-900 rounded-lg px-2 py-2 text-sm font-semibold text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-devanagari"
                     />
                   </td>
-                  <td className="p-1.5 border-r border-stone-200/60">
+                  <td className="p-1.5 border-r border-stone-200/60 dark:border-stone-700/70">
                     <input
                       type="text"
                       value={row.text}
                       onChange={(e) =>
                         onUpdateRow(row.cardId, row.itemId, { text: e.target.value })
                       }
-                      className={`w-full bg-transparent hover:bg-stone-100 focus:bg-white rounded-lg px-2 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-emerald-500 text-devanagari ${
-                        row.done ? 'line-through text-stone-400' : 'text-stone-900 font-medium'
+                      className={`w-full bg-transparent hover:bg-stone-100 dark:hover:bg-stone-800 focus:bg-white dark:focus:bg-stone-900 rounded-lg px-2 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-emerald-500 text-devanagari ${
+                        row.done
+                          ? 'line-through text-stone-400 dark:text-stone-500'
+                          : 'text-stone-900 dark:text-stone-100 font-medium'
                       }`}
                     />
                   </td>
-                  <td className="p-1.5 border-r border-stone-200/60 text-center">
+                  <td className="p-1.5 border-r border-stone-200/60 dark:border-stone-700/70 text-center">
                     <button
                       type="button"
+                      disabled={!row.itemId || row.itemId === '__body__'}
                       onClick={() =>
                         onUpdateRow(row.cardId, row.itemId, { done: !row.done })
                       }
-                      className={`inline-flex items-center gap-1.5 px-3 min-h-[34px] rounded-full text-xs font-bold transition-all cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-3 min-h-[34px] rounded-full text-xs font-bold transition-all cursor-pointer disabled:opacity-50 ${
                         row.done
-                          ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                          : 'bg-orange-100 text-orange-800 hover:bg-orange-200'
+                          ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-200'
+                          : 'bg-orange-100 dark:bg-orange-500/20 text-orange-800 dark:text-orange-200 hover:bg-orange-200'
                       }`}
                     >
                       {row.done ? (
@@ -385,7 +385,7 @@ export function ExcelTableView({
                       <span>{row.done ? t.done : t.pending}</span>
                     </button>
                   </td>
-                  <td className="p-1.5 border-r border-stone-200/60">
+                  <td className="p-1.5 border-r border-stone-200/60 dark:border-stone-700/70">
                     <input
                       type="text"
                       value={row.amount}
@@ -393,7 +393,7 @@ export function ExcelTableView({
                         onUpdateRow(row.cardId, row.itemId, { amount: e.target.value })
                       }
                       placeholder="—"
-                      className="w-full bg-transparent hover:bg-stone-100 focus:bg-white rounded-lg px-2 py-2 text-sm text-stone-700 placeholder:text-stone-300 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                      className="w-full bg-transparent hover:bg-stone-100 dark:hover:bg-stone-800 focus:bg-white dark:focus:bg-stone-900 rounded-lg px-2 py-2 text-sm text-stone-700 dark:text-stone-200 placeholder:text-stone-300 dark:placeholder:text-stone-600 focus:outline-none focus:ring-1 focus:ring-emerald-500"
                     />
                   </td>
                   <td className="p-1.5 text-center">
@@ -402,7 +402,7 @@ export function ExcelTableView({
                       onClick={() => onDeleteRow(row.cardId, row.itemId)}
                       title={t.delete}
                       aria-label={t.delete}
-                      className="w-9 h-9 mx-auto rounded-xl flex items-center justify-center text-stone-400 hover:bg-red-100 hover:text-red-600 cursor-pointer"
+                      className="w-9 h-9 mx-auto rounded-xl flex items-center justify-center text-stone-400 hover:bg-red-100 dark:hover:bg-red-500/20 hover:text-red-600 dark:hover:text-red-300 cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -413,10 +413,9 @@ export function ExcelTableView({
           </table>
         </div>
 
-        {/* Footer Summary */}
-        <div className="px-4 py-2.5 bg-stone-50 border-t border-stone-200/80 flex items-center justify-between text-xs sm:text-sm text-stone-500">
+        <div className="px-4 py-2.5 bg-stone-50 dark:bg-[#1E1D1B] border-t border-stone-200/80 dark:border-stone-700 flex items-center justify-between text-xs sm:text-sm text-stone-500 dark:text-stone-400">
           <span>
-            {t.totalRows}: <strong className="text-stone-800">{rows.length}</strong>
+            {t.totalRows}: <strong className="text-stone-800 dark:text-stone-100">{rows.length}</strong>
           </span>
           <span>{t.utf8Note}</span>
         </div>

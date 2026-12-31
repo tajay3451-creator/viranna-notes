@@ -16,7 +16,7 @@ export function flattenNotesToRows(notes: NoteCard[]): FlatExcelRow[] {
         date: card.date,
         category: card.category,
         cardTitle: card.title,
-        text: '',
+        text: card.bodyText ?? '',
         done: false,
         amount: '',
         color: card.color,
@@ -37,6 +37,20 @@ export function flattenNotesToRows(notes: NoteCard[]): FlatExcelRow[] {
           listType: card.listType,
         });
       }
+      if (card.bodyText?.trim()) {
+        rows.push({
+          cardId: card.id,
+          itemId: '__body__',
+          date: card.date,
+          category: card.category,
+          cardTitle: card.title,
+          text: card.bodyText.trim(),
+          done: false,
+          amount: '',
+          color: card.color,
+          listType: 'text',
+        });
+      }
     }
   }
   return rows;
@@ -46,16 +60,27 @@ function buildSheetData(notes: NoteCard[], lang: Language) {
   const t = TRANSLATIONS[lang];
   return notes
     .filter((c) => !c.archived)
-    .flatMap((card) =>
-      card.items.map((item) => ({
+    .flatMap((card) => {
+      const itemRows = card.items.map((item) => ({
         [t.colDate]: card.date,
         [t.colCategory]: t.categories[card.category],
         [t.colCard]: card.title,
         [t.colNote]: item.text,
         [t.colStatus]: item.done ? t.done : t.pending,
         [t.colAmount]: item.amount ?? '',
-      }))
-    );
+      }));
+      if (card.bodyText?.trim()) {
+        itemRows.push({
+          [t.colDate]: card.date,
+          [t.colCategory]: t.categories[card.category],
+          [t.colCard]: card.title,
+          [t.colNote]: card.bodyText.trim(),
+          [t.colStatus]: t.pending,
+          [t.colAmount]: '',
+        });
+      }
+      return itemRows;
+    });
 }
 
 function arrayBufferToBase64(buffer: ArrayBuffer): string {

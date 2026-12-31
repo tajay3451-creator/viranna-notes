@@ -1,4 +1,4 @@
-const CACHE_NAME = 'viranna-notes-v2';
+const CACHE_NAME = 'viranna-notes-v3';
 const STATIC_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './favicon.png'];
 
 self.addEventListener('install', (event) => {
