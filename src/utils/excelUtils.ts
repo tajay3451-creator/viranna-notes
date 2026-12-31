@@ -58,6 +58,20 @@ function buildSheetData(notes: NoteCard[], lang: Language) {
     );
 }
 
+function arrayBufferToBase64(buffer: ArrayBuffer): string {
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  for (let i = 0; i < bytes.byteLength; i += 1) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
+
+function textToBase64(text: string): string {
+  const bytes = new TextEncoder().encode(text);
+  return arrayBufferToBase64(bytes.buffer as ArrayBuffer);
+}
+
 function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -90,7 +104,16 @@ export function exportNotesToXlsx(notes: NoteCard[], lang: Language) {
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, 'Daily Notes');
 
-  const filename = `daily-notes-${getTodayISO()}.xlsx`;
+  const filename = `viranna-notes-${getTodayISO()}.xlsx`;
+  if (window.VirannaAndroid?.saveBase64File) {
+    const base64 = XLSX.write(workbook, { bookType: 'xlsx', type: 'base64' }) as string;
+    window.VirannaAndroid.saveBase64File(
+      filename,
+      base64,
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    );
+    return;
+  }
   XLSX.writeFile(workbook, filename, { bookType: 'xlsx' });
 }
 
@@ -105,8 +128,13 @@ export function exportNotesToCsv(notes: NoteCard[], lang: Language) {
   const csvBody = XLSX.utils.sheet_to_csv(worksheet);
   // Prepend UTF-8 BOM so Microsoft Excel renders Marathi & Hindi Devanagari correctly
   const bom = '\uFEFF';
+  const filename = `viranna-notes-${getTodayISO()}.csv`;
+  if (window.VirannaAndroid?.saveBase64File) {
+    window.VirannaAndroid.saveBase64File(filename, textToBase64(bom + csvBody), 'text/csv');
+    return;
+  }
   const blob = new Blob([bom + csvBody], { type: 'text/csv;charset=utf-8;' });
-  downloadBlob(blob, `daily-notes-${getTodayISO()}.csv`);
+  downloadBlob(blob, filename);
 }
 
 export function exportBackupJson(notes: NoteCard[], language: Language) {
@@ -116,8 +144,14 @@ export function exportBackupJson(notes: NoteCard[], language: Language) {
     language,
     notes,
   };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
-  downloadBlob(blob, `daily-notes-backup-${getTodayISO()}.json`);
+  const jsonText = JSON.stringify(payload, null, 2);
+  const filename = `viranna-notes-backup-${getTodayISO()}.json`;
+  if (window.VirannaAndroid?.saveBase64File) {
+    window.VirannaAndroid.saveBase64File(filename, textToBase64(jsonText), 'application/json');
+    return;
+  }
+  const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+  downloadBlob(blob, filename);
 }
 
 function normalizeCategory(raw: string): NoteCategory {

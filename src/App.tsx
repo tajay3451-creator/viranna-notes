@@ -8,6 +8,7 @@ import {
   useTipDismissed,
 } from './hooks/useLocalStorage';
 import { useSpeechToText } from './hooks/useSpeechToText';
+import { useInstallPrompt } from './hooks/useInstallPrompt';
 import { createId, getTodayISO } from './utils/dateUtils';
 import {
   exportBackupJson,
@@ -23,6 +24,7 @@ import { NoteCardView } from './components/NoteCard';
 import { NoteModal } from './components/NoteModal';
 import { ExcelTableView } from './components/ExcelTableView';
 import { ImportExportModal } from './components/ImportExportModal';
+import { InstallAppModal } from './components/InstallAppModal';
 import { EmptyState } from './components/EmptyState';
 import { Toast, type ToastData } from './components/Toast';
 
@@ -30,12 +32,14 @@ export function App() {
   const [language, setLanguage] = useLanguageStorage();
   const [notes, setNotes] = useNotesStorage();
   const [tipDismissed, dismissTip] = useTipDismissed();
+  const install = useInstallPrompt();
 
   const [viewMode, setViewMode] = useState<ViewMode>('cards');
   const [filter, setFilter] = useState<FilterMode>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [showDataModal, setShowDataModal] = useState(false);
+  const [showInstallModal, setShowInstallModal] = useState(false);
   const [toast, setToast] = useState<ToastData | null>(null);
 
   const toastTimerRef = useRef<number | null>(null);
@@ -403,6 +407,8 @@ export function App() {
         viewMode={viewMode}
         onViewModeChange={setViewMode}
         onOpenDataModal={() => setShowDataModal(true)}
+        showInstallButton={!install.isInstalled}
+        onOpenInstall={() => setShowInstallModal(true)}
       />
 
       <main className="flex-1 px-4 sm:px-6 pt-5 pb-20 space-y-5">
@@ -565,6 +571,20 @@ export function App() {
           onExportJson={handleExportJson}
           onImportJson={handleImportJson}
           onClearAll={handleClearAll}
+        />
+      )}
+
+      {/* Install / Download App Modal */}
+      {showInstallModal && (
+        <InstallAppModal
+          language={language}
+          canPrompt={install.canPrompt}
+          isIos={install.isIos}
+          onPromptInstall={async () => {
+            const accepted = await install.promptInstall();
+            if (accepted) setShowInstallModal(false);
+          }}
+          onClose={() => setShowInstallModal(false)}
         />
       )}
 

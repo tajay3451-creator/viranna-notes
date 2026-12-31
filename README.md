@@ -24,9 +24,18 @@ A clean, ultra-simple, offline-first daily notes & checklist web app inspired by
 - **ॲप म्हणून डाउनलोड / इन्स्टॉल करा (PWA)**:
   - `manifest.webmanifest`, `sw.js` आणि हाय-क्वालिटी **विरण्णा नोट्स** आयकॉन्स समाविष्ट असल्यामुळे मोबाईल व कॉम्प्युटरवर थेट **Add to Home Screen / Install App** करता येते.
 
-## डाउनलोड व वापर (Download & Setup)
+## डाउनलोड व वापर (Download & Install)
 
-### १. GitHub वरून डाउनलोड (Download ZIP)
+### १. Android फोनसाठी थेट APK डाउनलोड करा (666 KB)
+- **[विरण्णा नोट्स Android APK डाउनलोड करा (`viranna-notes.apk`)](https://github.com/tajay3451-creator/viranna-notes/releases/latest/download/viranna-notes.apk)**
+- डाउनलोड झालेली फाइल उघडा → **Install** दाबा (गरज पडल्यास "Install unknown apps" परवानगी द्या).
+- ॲप पूर्णपणे ऑफलाइन चालते आणि Excel / CSV / JSON बॅकअप थेट `Downloads/` फोल्डरमध्ये सेव्ह होतात.
+
+### २. लाईव्ह वेब ॲप (Android / iPhone / कॉम्प्युटर)
+- उघडा: **https://tajay3451-creator.github.io/viranna-notes/**
+- वरच्या **"ॲप डाउनलोड / Install App"** बटनावर क्लिक करून फोनच्या होम स्क्रीनवर इन्स्टॉल करा.
+
+### ३. GitHub वरून सोर्स कोड डाउनलोड (Download ZIP)
 - GitHub वरील **Code → Download ZIP** वर क्लिक करून संपूर्ण प्रोजेक्ट डाउनलोड करा, किंवा:
 
 ```bash
@@ -34,6 +43,12 @@ git clone https://github.com/tajay3451-creator/viranna-notes.git
 cd viranna-notes
 npm install
 npm run dev
+```
+
+### Android APK पुन्हा बिल्ड करण्यासाठी (Developers)
+```bash
+npm run build
+bash scripts/build-apk.sh
 ```
 
 ### २. प्रोडक्शन बिल्ड (Production Build)

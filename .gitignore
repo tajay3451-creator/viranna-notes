@@ -12,6 +12,16 @@ dist
 dist-ssr
 *.local
 
+# Android build artifacts & secrets
+*.apk
+*.apk.idsig
+*.idsig
+*.aab
+*.jks
+*.keystore
+*.zip
+android-build/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

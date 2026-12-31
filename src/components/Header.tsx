@@ -1,4 +1,5 @@
 import {
+  Download,
   FileSpreadsheet,
   FolderSync,
   LayoutGrid,
@@ -14,7 +15,15 @@ interface HeaderProps {
   viewMode: ViewMode;
   onViewModeChange: (mode: ViewMode) => void;
   onOpenDataModal: () => void;
+  showInstallButton?: boolean;
+  onOpenInstall?: () => void;
 }
+
+const INSTALL_BTN_LABEL: Record<Language, string> = {
+  mr: 'ॲप डाउनलोड',
+  hi: 'ऐप डाउनलोड',
+  en: 'Install App',
+};
 
 export function Header({
   language,
@@ -22,6 +31,8 @@ export function Header({
   viewMode,
   onViewModeChange,
   onOpenDataModal,
+  showInstallButton = false,
+  onOpenInstall,
 }: HeaderProps) {
   const t = TRANSLATIONS[language];
 
@@ -75,7 +86,7 @@ export function Header({
           </div>
         </div>
 
-        {/* Bottom Row: Prominent View Toggle (Cards / Excel Table) + Excel/Backup button */}
+        {/* Bottom Row: Prominent View Toggle (Cards / Excel Table) + Install + Backup */}
         <div className="flex items-center justify-between gap-2.5 flex-wrap">
           <div
             className="inline-flex items-center bg-white border border-stone-200/90 p-1 rounded-2xl shadow-2xs gap-1"
@@ -114,19 +125,33 @@ export function Header({
             </button>
           </div>
 
-          <button
-            id="open-data-modal-btn"
-            type="button"
-            onClick={onOpenDataModal}
-            className="flex items-center gap-2 px-4 min-h-[44px] rounded-2xl bg-white border border-stone-200/90 text-stone-700 hover:bg-stone-50 hover:border-stone-300 text-sm font-semibold shadow-2xs transition-all cursor-pointer"
-          >
-            {viewMode === 'excel' ? (
-              <FileSpreadsheet className="w-4 h-4 text-emerald-600 shrink-0" />
-            ) : (
-              <FolderSync className="w-4 h-4 text-amber-600 shrink-0" />
+          <div className="flex items-center gap-2 flex-wrap">
+            {showInstallButton && onOpenInstall && (
+              <button
+                id="header-install-btn"
+                type="button"
+                onClick={onOpenInstall}
+                className="flex items-center gap-1.5 px-4 min-h-[44px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-2xs transition-all cursor-pointer"
+              >
+                <Download className="w-4 h-4 shrink-0" />
+                <span className="text-devanagari">{INSTALL_BTN_LABEL[language]}</span>
+              </button>
             )}
-            <span>{t.backupRestore}</span>
-          </button>
+
+            <button
+              id="open-data-modal-btn"
+              type="button"
+              onClick={onOpenDataModal}
+              className="flex items-center gap-2 px-4 min-h-[44px] rounded-2xl bg-white border border-stone-200/90 text-stone-700 hover:bg-stone-50 hover:border-stone-300 text-sm font-semibold shadow-2xs transition-all cursor-pointer"
+            >
+              {viewMode === 'excel' ? (
+                <FileSpreadsheet className="w-4 h-4 text-emerald-600 shrink-0" />
+              ) : (
+                <FolderSync className="w-4 h-4 text-amber-600 shrink-0" />
+              )}
+              <span>{t.backupRestore}</span>
+            </button>
+          </div>
         </div>
       </div>
     </header>
