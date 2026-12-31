@@ -1,0 +1,77 @@
+name: Build & Release Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install Python Pillow
+        run: python3 -m pip install --quiet pillow
+
+      - name: Build web app
+        run: |
+          npm ci
+          npm run build
+
+      - name: Ensure Android SDK 35 & Build Tools
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
+          if [[ ! -d "${SDK}/build-tools/35.0.0" || ! -f "${SDK}/platforms/android-35/android.jar" ]]; then
+            yes | "${SDK}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" >/dev/null
+          fi
+
+      - name: Build & sign APK
+        env:
+          REPO_KEY_PASS: ${{ secrets.VIRANNA_KEY_PASS }}
+        run: |
+          if [[ -n "${REPO_KEY_PASS}" ]]; then
+            export VIRANNA_KEY_PASS="${REPO_KEY_PASS}"
+          else
+            export VIRANNA_KEY_PASS="$(openssl rand -hex 16)"
+          fi
+          bash scripts/build-apk.sh
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: viranna-notes-apk
+          path: viranna-notes.apk
+
+      - name: Publish GitHub Release v1.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.0"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" viranna-notes.apk --clobber
+          else
+            gh release create "${TAG}" viranna-notes.apk \
+              --title "विरण्णा नोट्स v1.0.0 (Viranna Notes Android APK)" \
+              --notes $'### डाउनलोड करा (Download)\n\n- **Android APK (`viranna-notes.apk`)**: खालील **Assets** मधून डाउनलोड करून Android फोनवर **Install** करा (Android 7.0+).\n- **लाईव्ह वेब ॲप**: https://tajay3451-creator.github.io/viranna-notes/\n\n### वैशिष्ट्ये\n- मराठी, हिन्दी आणि English भाषा + आवाज टायपिंग\n- Google Keep सारखी रंगीत कार्ड्स, पिन, आर्काइव्ह, डिलीट\n- एक्सेल तक्ता आणि UTF-8 `.xlsx` / `.csv` / `.json` एक्सपोर्ट थेट `Downloads/` मध्ये\n- पूर्णपणे ऑफलाइन चालणारे ॲप'
+          fi

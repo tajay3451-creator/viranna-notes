@@ -2,9 +2,17 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SDK_DIR="${ANDROID_HOME:-/opt/android-sdk}"
-BUILD_TOOLS="${SDK_DIR}/build-tools/35.0.0"
-PLATFORM_JAR="${SDK_DIR}/platforms/android-35/android.jar"
+SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/opt/android-sdk}}"
+if [[ -d "${SDK_DIR}/build-tools/35.0.0" ]]; then
+  BUILD_TOOLS="${SDK_DIR}/build-tools/35.0.0"
+else
+  BUILD_TOOLS="$(ls -d "${SDK_DIR}/build-tools/"* | sort -V | tail -n 1)"
+fi
+if [[ -f "${SDK_DIR}/platforms/android-35/android.jar" ]]; then
+  PLATFORM_JAR="${SDK_DIR}/platforms/android-35/android.jar"
+else
+  PLATFORM_JAR="$(ls "${SDK_DIR}/platforms/android-"*/android.jar | sort -V | tail -n 1)"
+fi
 
 WORK_DIR="${ROOT_DIR}/android-build"
 GEN_DIR="${WORK_DIR}/gen"
