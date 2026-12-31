@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: "Inter", "Noto Sans Devanagari", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: #F7F5F0;
+    color: #292524;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #F7F5F0;
+    background-image: radial-gradient(circle at 20% 0%, rgba(254, 243, 199, 0.45) 0%, transparent 45%),
+      radial-gradient(circle at 85% 15%, rgba(220, 252, 231, 0.35) 0%, transparent 40%);
+    line-height: 1.6;
+  }
+
+  button,
+  [role="button"],
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+}
+
+/* Smooth Devanagari legibility */
+.text-devanagari {
+  line-height: 1.65;
+  letter-spacing: 0.005em;
+}
+
+/* Gentle pulse for voice recording */
+@keyframes mic-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(220, 38, 38, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+  }
+}
+
+.animate-mic-ring {
+  animation: mic-ring 1.3s ease-out infinite;
+}
+
+/* Card hover lift */
+.note-card-shadow {
+  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.06), 0 1px 2px rgba(28, 25, 23, 0.04);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.note-card-shadow:hover {
+  box-shadow: 0 8px 20px rgba(28, 25, 23, 0.08), 0 2px 6px rgba(28, 25, 23, 0.04);
+}
+
+/* Subtle modal & toast entrance */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 180ms ease-out forwards;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 150ms ease-out forwards;
+}
+
+/* Custom thin scrollbar for horizontal filter pills on mobile */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
